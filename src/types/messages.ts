@@ -19,6 +19,7 @@ export enum MessageType {
 	Candidate = 9,
   Error = 10,
   LeaveRoom = 11,
+  PlayerDisconnected = 12,
 }
 
 // Application messages
@@ -83,7 +84,17 @@ export const ErrorMessageSchema = z.object({
 }).strict();
 
 export const LeaveRoomMessageSchema = z.object({
-  type: z.literal(MessageType.LeaveRoom)
+  type: z.literal(MessageType.LeaveRoom),
+  data: z.object({
+    roomId: z.string(),
+  }).strict(),
+}).strict();
+
+export const PlayerDisconnectedMessageSchema = z.object({
+  type: z.literal(MessageType.PlayerDisconnected),
+  data: z.object({
+    playerId: z.string(),
+  }).strict(),
 }).strict();
 
 // WebRTC signalling messages
@@ -140,6 +151,8 @@ export type GetStatusMessage = z.infer<typeof GetStatusMessageSchema>;
 export type PlayerConnectedMessage = z.infer<typeof PlayerConnectedMessageSchema>;
 export type JoinedRoomMessage = z.infer<typeof JoinedRoomMessageSchema>;
 export type ErrorMessage = z.infer<typeof ErrorMessageSchema>;
+export type LeaveRoomMessage = z.infer<typeof LeaveRoomMessageSchema>;
+export type PlayerDisconnectedMessage = z.infer<typeof PlayerDisconnectedMessageSchema>;
 
 export type OfferMessage = z.infer<typeof OfferMessageSchema>;
 export type AnswerMessage = z.infer<typeof AnswerMessageSchema>;
