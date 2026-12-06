@@ -108,6 +108,12 @@ components:
       summary: Notifies clients that a player has connected.
       payload:
         $ref: '#/components/schemas/PlayerConnectedMessage'
+    PlayerDisconnected:
+      name: PlayerDisconnected
+      title: Player Disconnected
+      summary: Notifies clients that a player has disconnected.
+      payload:
+        $ref: '#/components/schemas/PlayerDisconnectedMessage'
     JoinedRoom:
       name: JoinedRoom
       title: Joined Room
@@ -270,6 +276,25 @@ components:
               type: boolean
             roomId:
               type: string
+    PlayerDisconnectedMessage:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - data
+      properties:
+        type:
+          type: integer
+          const: 12
+          description: MessageType.PlayerDisconnected
+        data:
+          type: object
+          additionalProperties: false
+          required:
+            - playerId
+          properties:
+            playerId:
+              type: string
     JoinedRoomMessage:
       type: object
       additionalProperties: false
@@ -299,6 +324,12 @@ components:
           type: integer
           const: 11
           description: MessageType.LeaveRoom
+        data:
+          type: object
+          additionalProperties: false
+          properties:
+            roomId:
+              type: string
     OfferMessage:
       type: object
       additionalProperties: false
