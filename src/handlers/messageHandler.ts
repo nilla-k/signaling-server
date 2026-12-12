@@ -1,5 +1,5 @@
 import { RawData } from 'ws'
-import { JoinedRoomMessage, MessageSchema, MessageType, PlayerConnectedMessage } from '../types/messages.js'
+import { JoinedRoomMessage, MessageSchema, MessageType, PlayerConnectedMessage, PlayerDisconnectedMessage } from '../types/messages.js'
 import { AppError, Either, left, right } from '../types/utils.js'
 import { roomManager } from '../services/RoomManager.js'
 import { Player } from '../services/models/Player.js'
@@ -92,8 +92,31 @@ export const handleMessage = (
 			case MessageType.GetStatus:
 				return right(roomManager.getStatus(player))
 			
-			case MessageType.LeaveRoom:
-				return right(roomManager.removePlayerFromRoom(player))
+			case MessageType.LeaveRoom: {
+				const room = roomManager.getRoom(message.data.roomId)
+				const removeResult = roomManager.removePlayerFromRoom(player)
+
+				if (removeResult.tag === 'right') {
+					const players = room?.players
+					const playerDisconnectedMessage: PlayerDisconnectedMessage = {
+						type: MessageType.PlayerDisconnected,
+						data: {
+							playerId: player.id,
+						},
+					}
+					if (players) {
+						players.forEach((p) => {
+							if (p.id !== player.id) {
+								p.socket.send(JSON.stringify(playerDisconnectedMessage))
+							}
+						})
+					}
+
+					return right(JSON.stringify(playerDisconnectedMessage))
+				} else {
+					return removeResult
+				}
+			}
 
 			case MessageType.Answer:
 			case MessageType.Candidate:

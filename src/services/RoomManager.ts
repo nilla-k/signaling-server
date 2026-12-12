@@ -93,19 +93,19 @@ class RoomManager {
 		return null
 	}
 
-	public removePlayerFromRoom = (player: Player): string => {
+	public removePlayerFromRoom = (player: Player): Either<AppError, string> => {
 		const playerRoom = this.getPlayerRoom(player)
 		if (playerRoom) {			
 			const arePlayersRemaining = playerRoom?.removePlayer(player)
 
 			if (arePlayersRemaining) {
-				return `Player removed from room ${playerRoom.id}`
+				return right(`Player removed from room ${playerRoom.id}`)
 			} else {
 				this.rooms.delete(playerRoom?.id)
-				return `Player removed from room ${playerRoom.id} - no other players left, closing room.`
+				return right(`Player removed from room ${playerRoom.id} - no other players left, closing room.`)
 			}
 		} else {
-			return "Player not in any room."
+			return left(new AppError("Leave room failed - player not in any room."))
 		}
 	}
 }
