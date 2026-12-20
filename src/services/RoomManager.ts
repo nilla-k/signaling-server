@@ -1,12 +1,12 @@
 import { MessageType, RoomCreatedMessage } from '../types/messages.ts'
-import { AppError, Either, left, right } from '../types/utils.js'
-import { Player } from './models/Player.js'
-import { Room } from './models/Room.js'
+import { AppError, Either, left, right } from '../types/utils.ts'
+import { Player } from './models/Player.ts'
+import { Room } from './models/Room.ts'
 
 /**
  * Singleton used for managing the creation and joining of rooms.
  */
-class RoomManager {
+export class RoomManager {
 	private rooms: Map<string, Room> = new Map<string, Room>()
 
 	/**
@@ -60,7 +60,7 @@ class RoomManager {
 	 * @param roomId
 	 * @returns Room object if exists
 	 */
-	public getRoom = (roomId: string) => {
+	public getRoom = (roomId: string): Room | undefined => {
 		return this.rooms.get(roomId.toUpperCase())
 	}
 
