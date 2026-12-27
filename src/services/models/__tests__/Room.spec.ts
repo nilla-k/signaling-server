@@ -83,7 +83,7 @@ describe('Room', () => {
 
     describe('when only one player is in the room', () => {
       const room = new Room(host)
-      
+
       it('should not remove the player', () => {
         room.removePlayer(host)
 
