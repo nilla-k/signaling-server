@@ -11,3 +11,11 @@ export class AppError {
 		console.error(message)
 	}
 }
+
+export const eitherToString = <Left, Right>(either: Either<Left, Right>): string => {
+	if (either.tag === 'left') {
+		return `Error: ${JSON.stringify(either.error)}`
+	} else {
+		return  `Success: ${JSON.stringify(either.value)}`
+	}
+}

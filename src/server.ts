@@ -1,6 +1,6 @@
 import { WebSocketServer } from 'ws'
 import { handleMessage } from './handlers/messageHandler.ts'
-import { AppError, Either } from './types/utils.ts'
+import { AppError, Either, eitherToString } from './types/utils.ts'
 import { Player } from './services/models/Player.ts'
 import { ConnectionStartMessage, ErrorMessage, MessageType } from './types/messages.ts'
 import { roomManager } from './services/RoomManager.ts'
@@ -40,7 +40,7 @@ server.on('connection', (socket) => {
 
 	socket.on('close', () => {
 		const result = roomManager.removePlayerFromRoom(player)
-		console.log(`Player ${player.id} has disconnected: ${result}`)
+		console.log(`Player ${player.id} has disconnected: ${eitherToString(result)}`)
 	})
 })
 
