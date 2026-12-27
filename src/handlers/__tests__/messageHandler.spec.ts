@@ -1,6 +1,6 @@
 import { RawData } from "ws";
 import { Player } from "../../services/models/Player.ts";
-import { AnswerMessage, CandidateMessage, CreateRoomMessage, GetStatusMessage, JoinRoomMessage, LeaveRoomMessage, Message, MessageType, OfferMessage } from "../../types/messages.ts";
+import { AnswerMessage, CandidateMessage, CreateRoomMessage, GetStatusMessage, JoinRoomMessage, LeaveRoomMessage, Message, MessageType, OfferMessage, PlayerConnectedMessage } from "../../types/messages.ts";
 import { handleMessage } from "../messageHandler.ts";
 import { AppError, left, right } from "../../types/utils.ts";
 import { Room } from "../../services/models/Room.ts";
@@ -128,7 +128,6 @@ describe('messageHandler', () => {
       });
 
       it('should add the player to the room when receiving a JoinRoom message', () => {
-
         handleMessage(joinMessage, mockPlayer);
         expect(mockJoinRoom).toHaveBeenCalledWith("ROOM123", mockPlayer);
       });
@@ -139,20 +138,31 @@ describe('messageHandler', () => {
         
         // Simulate existing players in the room
         mockJoinRoom.mockImplementationOnce((roomId: string, player: Player) => {
-          const room = createMockRoom(player, {
+          const room = createMockRoom(existingPlayer1, {
             id: roomId,
             players: new Map<string, Player>([
-              [player.id, player],
               [existingPlayer1.id, existingPlayer1],
-              [existingPlayer2.id, existingPlayer2]])
+              [existingPlayer2.id, existingPlayer2],
+              [player.id, player]])
           });
           return right(room);
         });
 
         handleMessage(joinMessage, mockPlayer);
 
-        expect(existingPlayer1.socket.send).toHaveBeenCalledWith(expect.stringContaining(`"type":${MessageType.PlayerConnected}`));
-        expect(existingPlayer2.socket.send).toHaveBeenCalledWith(expect.stringContaining(`"type":${MessageType.PlayerConnected}`));
+        const expectedMessageData: PlayerConnectedMessage = {
+          type: MessageType.PlayerConnected,
+          data: {
+            playerId: mockPlayer.id,
+            playerName: mockPlayer.name,
+            isHost: false,
+            roomId: "ROOM123"
+          }
+        }
+        const expectedMessage = JSON.stringify(expectedMessageData);
+
+        expect(existingPlayer1.socket.send).toHaveBeenCalledWith(expectedMessage);
+        expect(existingPlayer2.socket.send).toHaveBeenCalledWith(expectedMessage);
       });
 
       it('should send PlayerConnected message to the new player', () => {
@@ -161,19 +171,41 @@ describe('messageHandler', () => {
         
         // Simulate existing players in the room
         mockJoinRoom.mockImplementationOnce((roomId: string, player: Player) => {
-          const room = createMockRoom(player, {
+          const room = createMockRoom(existingPlayer1, {
             id: roomId,
             players: new Map<string, Player>([
-              [player.id, player],
               [existingPlayer1.id, existingPlayer1],
-              [existingPlayer2.id, existingPlayer2]])
+              [existingPlayer2.id, existingPlayer2],
+              [player.id, player]])
           });
           return right(room);
         });
 
         handleMessage(joinMessage, mockPlayer);
 
-        expect(mockPlayer.socket.send).toHaveBeenCalledWith(expect.stringContaining(`"type":${MessageType.PlayerConnected}`));
+        const expectedMessageData: PlayerConnectedMessage = {
+          type: MessageType.PlayerConnected,
+          data: {
+            playerId: existingPlayer1.id,
+            playerName: existingPlayer1.name,
+            isHost: true,
+            roomId: "ROOM123"
+          }
+        }
+
+        const expectedMessage1 = JSON.stringify(expectedMessageData)
+        const expectedMessage2 = JSON.stringify({
+          ...expectedMessageData,
+          data: {
+            ...expectedMessageData.data,
+            playerId: existingPlayer2.id,
+            playerName: existingPlayer2.name,
+            isHost: false,
+          }
+        })
+
+        expect(mockPlayer.socket.send).toHaveBeenCalledWith(expectedMessage1);
+        expect(mockPlayer.socket.send).toHaveBeenCalledWith(expectedMessage2);
       });
 
       it('should return Right of JoinedRoomMessage when successful', () => {
@@ -248,8 +280,15 @@ describe('messageHandler', () => {
 
         handleMessage(leaveRoomMessage, mockPlayer);
 
-        expect(existingPlayer1.socket.send).toHaveBeenCalledWith(expect.stringContaining(`"type":${MessageType.PlayerDisconnected}`)); 
-        expect(existingPlayer2.socket.send).toHaveBeenCalledWith(expect.stringContaining(`"type":${MessageType.PlayerDisconnected}`)); 
+        const expectedMessage = JSON.stringify({
+						type: MessageType.PlayerDisconnected,
+						data: {
+							playerId: mockPlayer.id,
+						},
+					})
+
+        expect(existingPlayer1.socket.send).toHaveBeenCalledWith(expectedMessage); 
+        expect(existingPlayer2.socket.send).toHaveBeenCalledWith(expectedMessage); 
       });
 
       it('should return Right PlayerDisconnectedMessage when successful', () => {
@@ -291,6 +330,21 @@ describe('messageHandler', () => {
           return mockRoom;
         });
       });
+
+      it('should fetch room with provided id', () => {
+        const messageData: AnswerMessage = {
+          type: MessageType.Answer,
+          data: "test answer data",
+          peer: 123456,
+          orgPeer: 0,
+          roomId: "ABC123"
+        };
+        const message = convertToRawData(messageData)
+
+        handleMessage(message, mockPlayer);
+
+        expect(mockGetRoom).toHaveBeenCalledWith("ABC123")
+      })
 
       it('should pass Answer messages to target player', () => {
         const messageData: AnswerMessage = {
