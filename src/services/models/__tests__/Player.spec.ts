@@ -7,7 +7,7 @@ describe('Player', () => {
   describe('constructor', () => {
     it('should generate 8-digit ID', () => {
       const player = new Player(mockSocket);
-      const idRegex = RegExp('\\d{8}')
+      const idRegex = RegExp('^\\d{8}$')
 
       expect(player.id).toMatch(idRegex)
     })
