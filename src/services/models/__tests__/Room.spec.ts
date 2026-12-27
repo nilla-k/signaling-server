@@ -19,6 +19,12 @@ describe('Room', () => {
       expect(room.players.size).toBe(1)
       expect(room.players.get(player.id)).toBeDefined()
     })
+
+    it('should generate a unique ID for each room', () => {
+      const secondRoom = new Room(player)
+
+      expect(room.id).not.toEqual(secondRoom.id)
+    })
   })
 
   describe('addPlayer', () => {
