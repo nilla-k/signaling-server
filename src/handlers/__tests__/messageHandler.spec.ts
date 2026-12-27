@@ -1,6 +1,6 @@
 import { RawData } from "ws";
 import { Player } from "../../services/models/Player.ts";
-import { AnswerMessage, CandidateMessage, CreateRoomMessage, GetStatusMessage, JoinRoomMessage, LeaveRoomMessage, MessageType, OfferMessage } from "../../types/messages.ts";
+import { AnswerMessage, CandidateMessage, CreateRoomMessage, GetStatusMessage, JoinRoomMessage, LeaveRoomMessage, Message, MessageType, OfferMessage } from "../../types/messages.ts";
 import { handleMessage } from "../messageHandler.ts";
 import { AppError, left, right } from "../../types/utils.ts";
 import { Room } from "../../services/models/Room.ts";
@@ -49,20 +49,13 @@ describe('messageHandler', () => {
     sdp: ""
   };
 
-  const createRoomMessageData: CreateRoomMessage = {
-    type: MessageType.CreateRoom,
-    data: {
-      playerName: "Test Player"
-    }
-  };
-
-  const createRoomMessage = (data: CreateRoomMessage = createRoomMessageData): RawData => {
+  const convertToRawData = (data: Message): RawData => {
     return JSON.stringify(data) as unknown as RawData;
   }
   
-  const offerMessage: RawData = JSON.stringify(offerMessageData) as unknown as RawData;
-  const answerMessage: RawData = JSON.stringify(answerMessageData) as unknown as RawData;
-  const candidateMessage: RawData = JSON.stringify(candidateMessageData) as unknown as RawData;
+  const offerMessage: RawData = convertToRawData(offerMessageData)
+  const answerMessage: RawData = convertToRawData(answerMessageData)
+  const candidateMessage: RawData = convertToRawData(candidateMessageData)
   
   const mockPlayer = createMockPlayer();
 
@@ -86,27 +79,33 @@ describe('messageHandler', () => {
       it('should log messages related to room management', () => {
         const mockLog = jest.spyOn(console, 'log').mockImplementation(() => { });
         
-        handleMessage(createRoomMessage(), mockPlayer);
+        handleMessage(convertToRawData({
+          type: MessageType.CreateRoom,
+          data: {
+            playerName: "New Player Name"
+          }
+        }), mockPlayer);
         expect(mockLog).toHaveBeenCalledWith(expect.stringContaining("Received message:"));
       });
     });
 
     describe('when receiving a CreateRoom message', () => {
+      const messageData: CreateRoomMessage = {
+        type: MessageType.CreateRoom,
+        data: {
+          playerName: "New Player Name"
+        }
+      };
+
       it('should set the player name provided in the message', () => {
-        const messageData: CreateRoomMessage = {
-          type: MessageType.CreateRoom,
-          data: {
-            playerName: "New Player Name"
-          }
-        };
-        const message = createRoomMessage(messageData);
+        const message = convertToRawData(messageData);
 
         handleMessage(message, mockPlayer);
         expect(mockPlayer.setName).toHaveBeenCalledWith("New Player Name");
       });
 
       it('should create a room with provided player when receiving a CreateRoom message', () => {
-        const message = createRoomMessage();
+        const message = convertToRawData(messageData);
 
         handleMessage(message, mockPlayer);
         expect(mockCreateRoom).toHaveBeenCalledWith(mockPlayer);
@@ -121,7 +120,7 @@ describe('messageHandler', () => {
           playerName: "Test Player"
         }
       };
-      const joinMessage = JSON.stringify(messageData) as unknown as RawData;
+      const joinMessage = convertToRawData(messageData)
 
       it('should set the player name provided in the message', () => {
         handleMessage(joinMessage, mockPlayer);
@@ -208,7 +207,7 @@ describe('messageHandler', () => {
           type: MessageType.GetStatus,
           data: {}
         };
-        const message = JSON.stringify(messageData) as unknown as RawData;
+        const message = convertToRawData(messageData)
 
         handleMessage(message, mockPlayer);
 
@@ -223,7 +222,7 @@ describe('messageHandler', () => {
           roomId: "ABC123"
         }
       };
-      const leaveRoomMessage = JSON.stringify(messageData) as unknown as RawData;
+      const leaveRoomMessage = convertToRawData(messageData)
 
       it('should call roomManager.removePlayerFromRoom with the player', () => {
         handleMessage(leaveRoomMessage, mockPlayer);
@@ -301,7 +300,7 @@ describe('messageHandler', () => {
           orgPeer: 0,
           roomId: mockRoom.id
         };
-        const message = JSON.stringify(messageData) as unknown as RawData;
+        const message = convertToRawData(messageData)
 
         handleMessage(message, mockPlayer);
 
@@ -316,7 +315,7 @@ describe('messageHandler', () => {
           orgPeer: 0,
           roomId: mockRoom.id
         };
-        const message = JSON.stringify(messageData) as unknown as RawData;
+        const message = convertToRawData(messageData)
 
         handleMessage(message, mockPlayer);
 
@@ -333,7 +332,7 @@ describe('messageHandler', () => {
           index: null,
           sdp: ""
         };
-        const message = JSON.stringify(messageData) as unknown as RawData;
+        const message = convertToRawData(messageData)
 
         handleMessage(message, mockPlayer);
 
@@ -350,7 +349,7 @@ describe('messageHandler', () => {
           orgPeer: 0,
           roomId: "NONEXISTENT"
         };
-        const message = JSON.stringify(messageData) as unknown as RawData;
+        const message = convertToRawData(messageData)
 
         const result = handleMessage(message, mockPlayer);
 
@@ -368,7 +367,7 @@ describe('messageHandler', () => {
           orgPeer: 0,
           roomId: mockRoom.id
         };
-        const message = JSON.stringify(messageData) as unknown as RawData;
+        const message = convertToRawData(messageData)
 
         const result = handleMessage(message, mockPlayer);
 
