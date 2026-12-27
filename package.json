@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"test": "npx jest",
-		"dev": "tsx --watch src/server.ts",
+		"dev": "tsx --watch src/index.ts",
 		"lint": "npx eslint .",
 		"lint:fix": "npx eslint --fix",
 		"format": "npx prettier --write ."
