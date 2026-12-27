@@ -4,6 +4,7 @@ import { AnswerMessage, CandidateMessage, CreateRoomMessage, GetStatusMessage, J
 import { handleMessage } from "../messageHandler.ts";
 import { AppError, left, right } from "../../types/utils.ts";
 import { Room } from "../../services/models/Room.ts";
+import { createMockPlayer } from "../../testUtils/mockPlayer.ts";
 
 const mockCreateRoom: jest.Mock = jest.fn(player => right("created room with player " + player.id));
 const mockJoinRoom: jest.Mock = jest.fn((roomId: string, player: Player) => right(createMockRoom(player, { id: roomId })));
@@ -74,7 +75,7 @@ describe('messageHandler', () => {
   describe('when receiving a JSON message of valid MessageType', () => {
     describe('logging', () => {
       it('should not log messages related to ICE candidate exchange', () => {
-        const mockLog =jest.spyOn(console, 'log').mockImplementation(() => { });
+        const mockLog = jest.spyOn(console, 'log').mockImplementation(() => { });
         
         handleMessage(offerMessage, mockPlayer);
         handleMessage(answerMessage, mockPlayer);
@@ -422,22 +423,6 @@ describe('messageHandler', () => {
   });
 });
 
-/**
- * Creates a mock Player object for testing purposes.
- * @param overrides optional field overrides
- * @returns Mock player stub
- */
-function createMockPlayer(overrides: Partial<Player> = {}): Player {
-  return {
-    id: '12345678',
-    name: 'Mock Player',
-    socket: {
-      send: jest.fn(),
-    } as unknown as WebSocket,
-    setName: jest.fn(),
-    ...overrides,
-  } as Player
-}
 
 function createMockRoom(player: Player = createMockPlayer(), overrides: Partial<Room> = {}): Room {
   return {

@@ -1,7 +1,7 @@
+import { createMockPlayer } from '../../testUtils/mockPlayer.ts';
 import { MessageType, RoomCreatedMessage } from '../../types/messages.ts';
 import { Player } from '../models/Player.ts';
 import { RoomManager } from '../RoomManager.ts';
-import WebSocket from 'ws';
 
 describe('RoomManager', () => {
 
@@ -189,21 +189,6 @@ describe('RoomManager', () => {
     });
   });
 });
-
-/**
- * Creates a mock Player object for testing purposes.
- * @param overrides optional field overrides
- * @returns Mock player stub
- */
-function createMockPlayer(overrides: Partial<Player> = {}): Player {
-  return {
-    id: '12345678',
-    name: 'Mock Player',
-    socket: {} as WebSocket,
-    setName: jest.fn(),
-    ...overrides,
-  } as Player
-}   
 
 /**
  * Helper function to create a room with the provided RoomManager and Player.
