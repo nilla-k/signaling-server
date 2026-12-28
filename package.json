@@ -9,7 +9,7 @@
 	},
 	"scripts": {
 		"test": "npx jest",
-		"dev": "tsx --watch src/index.ts",
+		"dev": "tsx --env-file=.env --watch src/index.ts",
 		"lint": "npx eslint .",
 		"lint:fix": "npx eslint --fix",
 		"format": "npx prettier --write ."
@@ -26,6 +26,7 @@
 	},
 	"homepage": "https://github.com/nilla-k/signaling-server#readme",
 	"dependencies": {
+		"crypto": "^1.0.1",
 		"ws": "^8.23.0",
 		"zod": "^4.6.7"
 	},

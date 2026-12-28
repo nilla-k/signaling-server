@@ -4,9 +4,19 @@ import { AppError, Either, eitherToString } from './types/utils.ts'
 import { Player } from './services/models/Player.ts'
 import { ConnectionStartMessage, ErrorMessage, MessageType } from './types/messages.ts'
 import { roomManager } from './services/RoomManager.ts'
+import { createHash, timingSafeEqual } from 'crypto'
+import { IncomingMessage } from 'http'
 
-export const createServer = (port: number): WebSocketServer => {
-	const server = new WebSocketServer({ port: port })
+const hash = (s: string) => createHash('sha256').update(s).digest();
+
+
+export const createServer = (port: number, apiKey: string): WebSocketServer => {
+	const expected = hash(`Bearer ${apiKey}`);
+	
+	const server = new WebSocketServer({
+		port: port,
+		verifyClient: ({ req }: { req: IncomingMessage}) => timingSafeEqual(hash(req.headers.authorization ?? ''), expected)
+	})
 
 	server.on('connection', (socket) => {
 		const player = new Player(socket)
