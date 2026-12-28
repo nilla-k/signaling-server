@@ -1,0 +1,20 @@
+name: 🧪 Lint and test
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+
+jobs:
+  lint_and_test:
+    name: jest & eslint checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository to runner
+        uses: actions/checkout@v6
+      - name: Run tests
+        run: |
+          npm install
+          npm run test
+      - name: Run linting
+        run: npm run lint
+      
