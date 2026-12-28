@@ -1,8 +1,8 @@
 import { RawData } from 'ws'
-import { JoinedRoomMessage, MessageSchema, MessageType, PlayerConnectedMessage, PlayerDisconnectedMessage } from '../types/messages.js'
-import { AppError, Either, left, right } from '../types/utils.js'
-import { roomManager } from '../services/RoomManager.js'
-import { Player } from '../services/models/Player.js'
+import { JoinedRoomMessage, MessageSchema, MessageType, PlayerConnectedMessage, PlayerDisconnectedMessage } from '../types/messages.ts'
+import { AppError, Either, left, right } from '../types/utils.ts'
+import { roomManager } from '../services/RoomManager.ts'
+import { Player } from '../services/models/Player.ts'
 
 export const handleMessage = (
 	data: RawData,
@@ -39,10 +39,7 @@ export const handleMessage = (
 					player.setName(message.data.playerName)
 				}
 
-				const roomId = message.data?.roomId
-				if (!roomId) {
-					return left(new AppError('Room ID missing from message body'))
-				}
+				const roomId = message.data.roomId
 
 				const errorOrRoom = roomManager.joinRoom(roomId, player)
 				if (errorOrRoom.tag === 'left') {
